@@ -1,14 +1,5 @@
 
-/**
- * Product catalog stored as a Binary Search Tree.
- * Key = (price, productId): price first, productId as the tie-breaker. Smaller key goes LEFT.
- *
- * Ownership:
- *   P2 : core (compare, insert, searchPrice, findMin/Max, size, height, countLeaves, isEmpty, getRoot)
- *   P3 : delete + traversals
- *   P4 : advanced queries (range, closest, top-K)
- *   P5 : display + stats
- */
+
 public class ProductBST {
  
     private BSTNode root;
