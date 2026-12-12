@@ -1,0 +1,140 @@
+public class ProductBST {
+    private BSTNode root;
+    private int size;
+
+    int compare(Product a, Product b) {
+        if (a.getPrice() != b.getPrice()) return a.getPrice() < b.getPrice() ? -1 : 1;
+        if (a.getProductId() != b.getProductId()) return a.getProductId() < b.getProductId() ? -1 : 1;
+        return 0;
+    }
+
+    public void insert(Product p) {
+        if (p == null) return;
+        if (root == null) { root = new BSTNode(p); size++; return; }
+        BSTNode cur = root;
+        while (true) {
+            if (compare(p, cur.product) < 0) {
+                if (cur.left == null) { cur.left = new BSTNode(p); break; }
+                cur = cur.left;
+            } else {
+                if (cur.right == null) { cur.right = new BSTNode(p); break; }
+                cur = cur.right;
+            }
+        }
+        size++;
+    }
+
+    public Product[] searchPrice(int price) {
+        int n = countPrice(root, price);
+        Product[] tmp = new Product[n];
+        fillPrice(root, price, tmp, new int[]{0});
+        return tmp;
+    }
+    private int countPrice(BSTNode node, int price) {
+        if (node == null) return 0;
+        if (price < node.product.getPrice()) return countPrice(node.left, price);
+        if (price > node.product.getPrice()) return countPrice(node.right, price);
+        return 1 + countPrice(node.left, price) + countPrice(node.right, price);
+    }
+    private void fillPrice(BSTNode node, int price, Product[] out, int[] idx) {
+        if (node == null) return;
+        if (price < node.product.getPrice()) { fillPrice(node.left, price, out, idx); return; }
+        if (price > node.product.getPrice()) { fillPrice(node.right, price, out, idx); return; }
+        fillPrice(node.left, price, out, idx);
+        out[idx[0]++] = node.product;
+        fillPrice(node.right, price, out, idx);
+    }
+
+    public Product findMin() { if (root == null) return null; BSTNode c = root; while (c.left != null) c = c.left; return c.product; }
+    public Product findMax() { if (root == null) return null; BSTNode c = root; while (c.right != null) c = c.right; return c.product; }
+    public int size() { return size; }
+    public boolean isEmpty() { return size == 0; }
+    BSTNode getRoot() { return root; }
+    public int height() { return height(root); }
+    private int height(BSTNode n) { return n == null ? 0 : 1 + Math.max(height(n.left), height(n.right)); }
+    public int countLeaves() { return leaves(root); }
+    private int leaves(BSTNode n) {
+        if (n == null) return 0;
+        if (n.left == null && n.right == null) return 1;
+        return leaves(n.left) + leaves(n.right);
+    }
+
+    public boolean delete(Product p) {
+        if (p == null || root == null) return false;
+        if (!containsKey(p)) return false;
+        root = deleteNode(root, p);
+        size--;
+        return true;
+    }
+
+    private boolean containsKey(Product p) {
+        BSTNode cur = root;
+        while (cur != null) {
+            int c = compare(p, cur.product);
+            if (c == 0) return true;
+            cur = (c < 0) ? cur.left : cur.right;
+        }
+        return false;
+    }
+
+    BSTNode deleteNode(BSTNode node, Product p) {
+        if (node == null) return null;
+        int c = compare(p, node.product);
+        if (c < 0) {
+            node.left = deleteNode(node.left, p);
+        } else if (c > 0) {
+            node.right = deleteNode(node.right, p);
+        } else {
+
+            if (node.left == null && node.right == null) return null;
+
+            if (node.left == null) return node.right;
+            if (node.right == null) return node.left;
+
+            BSTNode succ = node.right;
+            while (succ.left != null) succ = succ.left;
+            node.product = succ.product;
+            node.right = deleteNode(node.right, succ.product);
+        }
+        return node;
+    }
+
+    public void inorder() { inorder(root); }
+    private void inorder(BSTNode n) {
+        if (n == null) return;
+        inorder(n.left);
+        System.out.println(n.product);
+        inorder(n.right);
+    }
+
+    public void preorder() { preorder(root); }
+    private void preorder(BSTNode n) {
+        if (n == null) return;
+        System.out.println(n.product);
+        preorder(n.left);
+        preorder(n.right);
+    }
+
+    public void postorder() { postorder(root); }
+    private void postorder(BSTNode n) {
+        if (n == null) return;
+        postorder(n.left);
+        postorder(n.right);
+        System.out.println(n.product);
+    }
+
+    public void inorderDescending() { inorderDescending(root); }
+    private void inorderDescending(BSTNode n) {
+        if (n == null) return;
+        inorderDescending(n.right);
+        System.out.println(n.product);
+        inorderDescending(n.left);
+    }
+
+    public Product[] searchRange(int min, int max) { return new Product[0]; }
+    public Product findClosest(int budget) { return null; }
+    public Product[] topKCheapest(int k) { return new Product[0]; }
+    public Product[] topKExpensive(int k) { return new Product[0]; }
+    public void display() { }
+    public void displayStats() { }
+}
