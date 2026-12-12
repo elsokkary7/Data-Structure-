@@ -1,0 +1,81 @@
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+
+public class P3Test {
+    static int fails = 0;
+    static void check(String name, boolean ok) {
+        System.out.println((ok ? "PASS: " : "FAIL: ") + name);
+        if (!ok) fails++;
+    }
+    static Product mk(int id, int price) { return new Product(id, "P" + id, "C", price, 5); }
+
+    static void collect(BSTNode n, Product[] out, int[] i) {
+        if (n == null) return;
+        collect(n.left, out, i); out[i[0]++] = n.product; collect(n.right, out, i);
+    }
+    static boolean sorted(ProductBST t) {
+        Product[] a = new Product[t.size()];
+        collect(t.getRoot(), a, new int[]{0});
+        for (int i = 1; i < a.length; i++) if (t.compare(a[i - 1], a[i]) >= 0) return false;
+        return true;
+    }
+
+    static String ids(Runnable r) {
+        PrintStream old = System.out;
+        ByteArrayOutputStream buf = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(buf));
+        r.run();
+        System.setOut(old);
+        String s = "";
+        for (String line : buf.toString().split("\n")) {
+            int a = line.indexOf('['), b = line.indexOf(']');
+            if (a >= 0 && b > a) s += line.substring(a + 1, b) + ",";
+        }
+        return s;
+    }
+
+    public static void main(String[] args) {
+
+        ProductBST t = new ProductBST();
+        check("empty: delete returns false (P3)", !t.delete(mk(1, 1)) && t.size() == 0);
+        check("empty: traversals print nothing, no exception (P3)",
+              ids(() -> t.inorder()).equals("") && ids(() -> t.preorder()).equals("")
+              && ids(() -> t.postorder()).equals("") && ids(() -> t.inorderDescending()).equals(""));
+
+        Product p500 = mk(1, 500), p300a = mk(2, 300), p700 = mk(3, 700),
+                p300b = mk(5, 300), p600 = mk(6, 600), p800 = mk(7, 800);
+        t.insert(p500); t.insert(p300a); t.insert(p700); t.insert(p300b); t.insert(p600); t.insert(p800);
+
+        check("inorder ascending (P3)", ids(() -> t.inorder()).equals("2,5,1,6,3,7,"));
+        check("preorder root-left-right (P3)", ids(() -> t.preorder()).equals("1,2,5,3,6,7,"));
+        check("postorder left-right-root (P3)", ids(() -> t.postorder()).equals("5,2,6,7,3,1,"));
+        check("inorderDescending (P3)", ids(() -> t.inorderDescending()).equals("7,3,6,1,5,2,"));
+
+        check("delete leaf (800)", t.delete(p800) && t.size() == 5 && sorted(t));
+        check("delete one-child node (300a, right child 300b)", t.delete(p300a) && t.size() == 4 && sorted(t));
+        check("equal price: only ID 2 removed, ID 5 stays",
+              t.searchPrice(300).length == 1 && t.searchPrice(300)[0] == p300b);
+        check("delete two-children node (700)", t.delete(p700) && t.size() == 3 && sorted(t));
+        check("delete root (500)", t.delete(p500) && t.size() == 2 && sorted(t));
+        check("delete missing -> false, size unchanged", !t.delete(p500) && t.size() == 2);
+        check("delete with WRONG (new) price -> not found",
+              !t.delete(new Product(6, "x", "c", 999, 1)) && t.size() == 2);
+        check("delete everything -> empty tree",
+              t.delete(p300b) && t.delete(p600) && t.size() == 0 && t.isEmpty() && t.getRoot() == null);
+
+        ProductBST u = new ProductBST();
+        Product a = mk(2, 300), b = mk(5, 300), c = mk(9, 300);
+        u.insert(a); u.insert(b); u.insert(c);
+        check("equal prices: delete middle ID",
+              u.delete(b) && u.searchPrice(300).length == 2 && sorted(u) && u.size() == 2);
+
+        ProductBST v = new ProductBST();
+        Product x = mk(10, 100), y = mk(11, 200), z = mk(12, 300);
+        v.insert(x); v.insert(y); v.insert(z);
+        v.delete(y);
+        v.insert(new Product(11, "P11", "C", 50, 5));
+        check("update-price flow keeps order and size", v.size() == 3 && sorted(v));
+
+        System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
+    }
+}
